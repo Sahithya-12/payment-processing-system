@@ -1,0 +1,160 @@
+{
+  "info": {
+    "name": "Payment Processing System",
+    "description": "Test requests for transaction-service: happy path, idempotency, fraud rules, validation, and not-found handling.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8081" }
+  ],
+  "item": [
+    {
+      "name": "1. Create transaction (normal)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transactionRef\": \"txn-1001\",\n  \"senderAccountId\": \"acc-A\",\n  \"receiverAccountId\": \"acc-B\",\n  \"amount\": 2500.00,\n  \"currency\": \"USD\",\n  \"remarks\": \"Invoice #4521\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/v1/transactions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "transactions"] }
+      }
+    },
+    {
+      "name": "2. Get transaction status (txn-1001)",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/v1/transactions/txn-1001", "host": ["{{baseUrl}}"], "path": ["api", "v1", "transactions", "txn-1001"] }
+      }
+    },
+    {
+      "name": "3. Duplicate request (expect 409)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transactionRef\": \"txn-1001\",\n  \"senderAccountId\": \"acc-A\",\n  \"receiverAccountId\": \"acc-B\",\n  \"amount\": 2500.00,\n  \"currency\": \"USD\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/v1/transactions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "transactions"] }
+      }
+    },
+    {
+      "name": "4. High-value transaction (expect DECLINED)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transactionRef\": \"txn-1002\",\n  \"senderAccountId\": \"acc-A\",\n  \"receiverAccountId\": \"acc-B\",\n  \"amount\": 250000.00,\n  \"currency\": \"USD\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/v1/transactions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "transactions"] }
+      }
+    },
+    {
+      "name": "5. Get transaction status (txn-1002)",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/v1/transactions/txn-1002", "host": ["{{baseUrl}}"], "path": ["api", "v1", "transactions", "txn-1002"] }
+      }
+    },
+    {
+      "name": "6. Velocity check - request 1 (txn-2001)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transactionRef\": \"txn-2001\",\n  \"senderAccountId\": \"acc-A\",\n  \"receiverAccountId\": \"acc-B\",\n  \"amount\": 100.00,\n  \"currency\": \"USD\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/v1/transactions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "transactions"] }
+      }
+    },
+    {
+      "name": "6. Velocity check - request 2 (txn-2002)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transactionRef\": \"txn-2002\",\n  \"senderAccountId\": \"acc-A\",\n  \"receiverAccountId\": \"acc-B\",\n  \"amount\": 100.00,\n  \"currency\": \"USD\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/v1/transactions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "transactions"] }
+      }
+    },
+    {
+      "name": "6. Velocity check - request 3 (txn-2003)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transactionRef\": \"txn-2003\",\n  \"senderAccountId\": \"acc-A\",\n  \"receiverAccountId\": \"acc-B\",\n  \"amount\": 100.00,\n  \"currency\": \"USD\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/v1/transactions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "transactions"] }
+      }
+    },
+    {
+      "name": "6. Velocity check - request 4 (txn-2004)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transactionRef\": \"txn-2004\",\n  \"senderAccountId\": \"acc-A\",\n  \"receiverAccountId\": \"acc-B\",\n  \"amount\": 100.00,\n  \"currency\": \"USD\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/v1/transactions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "transactions"] }
+      }
+    },
+    {
+      "name": "6. Velocity check - request 5 (txn-2005)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transactionRef\": \"txn-2005\",\n  \"senderAccountId\": \"acc-A\",\n  \"receiverAccountId\": \"acc-B\",\n  \"amount\": 100.00,\n  \"currency\": \"USD\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/v1/transactions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "transactions"] }
+      }
+    },
+    {
+      "name": "6. Velocity check - request 6 (txn-2006, expect DECLINED)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transactionRef\": \"txn-2006\",\n  \"senderAccountId\": \"acc-A\",\n  \"receiverAccountId\": \"acc-B\",\n  \"amount\": 100.00,\n  \"currency\": \"USD\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/v1/transactions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "transactions"] }
+      }
+    },
+    {
+      "name": "7. Get transaction status (txn-2006)",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/v1/transactions/txn-2006", "host": ["{{baseUrl}}"], "path": ["api", "v1", "transactions", "txn-2006"] }
+      }
+    },
+    {
+      "name": "8. Validation error (negative amount, expect 400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transactionRef\": \"txn-3001\",\n  \"senderAccountId\": \"acc-A\",\n  \"receiverAccountId\": \"acc-B\",\n  \"amount\": -50,\n  \"currency\": \"USD\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/v1/transactions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "transactions"] }
+      }
+    },
+    {
+      "name": "9. Non-existent transaction (expect 404)",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/v1/transactions/txn-does-not-exist", "host": ["{{baseUrl}}"], "path": ["api", "v1", "transactions", "txn-does-not-exist"] }
+      }
+    }
+  ]
+}
